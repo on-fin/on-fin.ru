@@ -311,12 +311,22 @@
     if (acc.length) h += '<div class="card"><h2>Деньги по счетам</h2><table>' + acc.map(function (a) {
       return '<tr><td>' + esc(a.name) + '</td><td class="n">' + fmt(a.v[L]) + '</td></tr>'; }).join('') +
       '<tr class="tot"><td>Итого</td><td class="n">' + fmt(g.end[L]) + '</td></tr></table></div>';
-    if ((s.clients || []).length) {
-      var cl = s.clients.map(function (x) { return { n: x.name, v: ytd(x.v) }; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 7);
-      var top = cl[0] ? cl[0].v || 1 : 1;
-      h += '<div class="card"><h2>Крупные клиенты с начала года</h2>' + cl.map(function (x) {
-        return '<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span>' + esc(x.n) + '</span><b>' + rub(x.v) + '</b></div>' +
-          '<div class="bar-h" style="width:' + Math.max(2, x.v / top * 100) + '%"></div></div>'; }).join('') + '</div>';
+    // Структура расходов с начала года (ОПУ): статьи, которые уменьшают прибыль, первые 6 + «Прочие расходы».
+    // С 30.11.2026 вместо крупных клиентов — названия контрагентов на сервер и сюда не передаются.
+    var ex = (s.opu || []).filter(function (r) { return r.leaf; })
+      .map(function (r) { return { n: r.l, e: ytd(r.v) * (r.k || 1) }; })
+      .filter(function (x) { return x.e < 0; }).map(function (x) { return { n: x.n, v: -x.e }; })
+      .sort(function (a, b) { return b.v - a.v; });
+    if (ex.length) {
+      var exTot = ex.reduce(function (a, x) { return a + x.v; }, 0), ex6 = ex.slice(0, 6);
+      var exRest = ex.slice(6).reduce(function (a, x) { return a + x.v; }, 0);
+      if (exRest > 0) ex6.push({ n: 'Прочие расходы', v: exRest });
+      var top = ex6[0].v || 1;
+      h += '<div class="card"><h2>Структура расходов с начала года</h2><div class="muted" style="margin-bottom:6px">По начислению (ОПУ), всего ' + rub(exTot) + '</div>' +
+        ex6.map(function (x) {
+          return '<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span>' + esc(x.n) + '</span><b>' + rub(x.v) +
+            ' <span class="muted" style="font-weight:normal">' + pct(x.v, exTot) + '</span></b></div>' +
+            '<div class="bar-h" style="width:' + Math.max(2, x.v / top * 100) + '%;background:var(--c5)"></div></div>'; }).join('') + '</div>';
     }
     return h;
   }
