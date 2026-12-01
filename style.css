@@ -198,6 +198,9 @@ table.compare tr.hl td { background: var(--blue-light); font-weight: 600; }
 .price-cards .card-main { border: 2px solid var(--blue); box-shadow: 0 4px 18px rgba(18,48,95,.10); }
 .badge { position: absolute; top: -12px; right: 16px; background: var(--blue); color: #fff; font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 12px; }
 .plan-sum { font-size: 34px; font-weight: 700; color: var(--blue-dark); line-height: 1.1; margin: 4px 0 6px; }
+.badge-promo { background: #f2b400; color: #3a2a00; }
+.promo { display: inline-block; font-size: 14px; font-weight: 600; color: #8a5a00; background: #fff6e0; border-radius: 12px; padding: 3px 10px; margin: 0 0 8px; }
+.hero .promo { margin: 8px 0 0; }
 .plan-note { margin: 0 0 4px; font-size: 15px; color: var(--muted); }
 .plan-warn { margin: 12px 0 0; font-size: 14px; color: #8a5a00; background: #fff6e0; border-radius: 6px; padding: 8px 10px; }
 .price-cards ul { padding-left: 20px; margin: 8px 0 0; color: var(--muted); font-size: 16px; }
